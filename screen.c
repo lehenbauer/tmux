@@ -75,6 +75,7 @@ screen_free_titles(struct screen *s)
 void
 screen_init(struct screen *s, u_int sx, u_int sy, u_int hlimit)
 {
+	s->whisp_revision = 0;
 	s->grid = grid_create(sx, sy, hlimit);
 	s->saved_grid = NULL;
 
@@ -106,6 +107,7 @@ screen_init(struct screen *s, u_int sx, u_int sy, u_int hlimit)
 void
 screen_reinit(struct screen *s)
 {
+	s->whisp_revision++;
 	s->cx = 0;
 	s->cy = 0;
 
@@ -340,6 +342,7 @@ screen_resize_cursor(struct screen *s, u_int sx, u_int sy, int reflow,
 {
 	u_int	cx = s->cx, cy = s->grid->hsize + s->cy;
 
+	s->whisp_revision++;
 	if (s->write_list != NULL)
 		screen_write_free_list(s);
 

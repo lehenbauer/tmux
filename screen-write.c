@@ -343,6 +343,9 @@ screen_write_init(struct screen_write_ctx *ctx, struct screen *s)
 {
 	memset(ctx, 0, sizeof *ctx);
 
+	/* Include writes with no pane (reset, or PTY output in copy mode).
+	 * Charge once per write context, never per cell. */
+	s->whisp_revision++;
 	ctx->s = s;
 
 	if (ctx->s->write_list == NULL)

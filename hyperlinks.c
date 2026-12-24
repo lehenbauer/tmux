@@ -65,6 +65,7 @@ static struct hyperlinks_list global_hyperlinks =
     TAILQ_HEAD_INITIALIZER(global_hyperlinks);
 
 struct hyperlinks {
+	uint64_t			revision;
 	u_int				next_inner;
 	struct hyperlinks_by_inner_tree	by_inner;
 	struct hyperlinks_by_uri_tree	by_uri;
@@ -118,6 +119,7 @@ hyperlinks_remove(struct hyperlinks_uri *hlu)
 
 	TAILQ_REMOVE(&global_hyperlinks, hlu, list_entry);
 	global_hyperlinks_count--;
+	hl->revision++;
 
 	RB_REMOVE(hyperlinks_by_inner_tree, &hl->by_inner, hlu);
 	RB_REMOVE(hyperlinks_by_uri_tree, &hl->by_uri, hlu);
@@ -174,6 +176,13 @@ hyperlinks_put(struct hyperlinks *hl, const char *uri_in,
 		hyperlinks_remove(TAILQ_FIRST(&global_hyperlinks));
 
 	return (hlu->inner);
+}
+
+/* Global eviction can change capture-pane -e in a different pane. */
+uint64_t
+hyperlinks_revision(struct hyperlinks *hl)
+{
+	return (hl == NULL ? 0 : hl->revision);
 }
 
 /* Get hyperlink by inner number. */

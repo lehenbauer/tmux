@@ -2802,6 +2802,23 @@ and
 have the same meaning as for
 .Ic capture\-pane .
 .Pp
+Whisp protocol 10 exposes
+.Ic whisp_pane_screen_revision
+and the same counter as
+.Ic screen_revision
+in
+.Ic whisp_pane_status_json .
+Compare only for the same pane on a continuous server connection.
+An unchanged counter covers visible base screen captures with
+.Ic capture\-pane Fl p
+and optional
+.Fl e ,
+.Fl J
+or
+.Fl N .
+Writes may advance it even when the result is identical.
+It does not identify history, mode screens, process state or input.
+.Pp
 Whisp protocol 9 adds replay mode,
 .Fl R ,
 which accepts only
@@ -6937,6 +6954,7 @@ The following variables are available, where appropriate:
 .It Li "whisp_pane_input_seq" Ta "" Ta "Pane input sequence"
 .It Li "whisp_pane_input_time" Ta "" Ta "Time of pane last input"
 .It Li "whisp_pane_output_bytes" Ta "" Ta "Bytes read from pane since creation"
+.It Li "whisp_pane_screen_revision" Ta "" Ta "Pane-local visible base screen change counter (protocol 10)"
 .It Li "whisp_pane_status_json" Ta "" Ta "Whisp pane status as JSON"
 .It Li "whisp_shell_command" Ta "" Ta "Whisp shell command"
 .It Li "whisp_shell_cwd" Ta "" Ta "Whisp shell working directory"

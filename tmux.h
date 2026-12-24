@@ -36,7 +36,7 @@
 #include "tmux-protocol.h"
 #include "xmalloc.h"
 
-#define WHISP_TMUX_PROTOCOL_VERSION 9
+#define WHISP_TMUX_PROTOCOL_VERSION 10
 
 extern char   **environ;
 
@@ -1009,6 +1009,7 @@ struct progress_bar {
 struct screen_sel;
 struct screen_titles;
 struct screen {
+	uint64_t			 whisp_revision;
 	char				*title;
 	char				*path;
 	struct screen_titles		*titles;
@@ -3927,6 +3928,7 @@ u_int	 		 hyperlinks_put(struct hyperlinks *, const char *,
 			     const char *);
 int			 hyperlinks_get(struct hyperlinks *, u_int,
 			     const char **, const char **, const char **);
+uint64_t		 hyperlinks_revision(struct hyperlinks *);
 struct hyperlinks	*hyperlinks_init(void);
 struct hyperlinks	*hyperlinks_copy(struct hyperlinks *);
 void			 hyperlinks_reset(struct hyperlinks *);

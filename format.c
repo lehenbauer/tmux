@@ -2463,6 +2463,22 @@ format_cb_whisp_shell_status_json(struct format_tree *ft)
 	return (value);
 }
 
+/* Both counters live as long as the base screen, including respawn. */
+static unsigned long long
+format_whisp_screen_revision(struct window_pane *wp)
+{
+	return (wp->base.whisp_revision +
+	    hyperlinks_revision(wp->base.hyperlinks));
+}
+
+static void *
+format_cb_whisp_pane_screen_revision(struct format_tree *ft)
+{
+	if (ft->wp == NULL)
+		return (NULL);
+	return (format_printf("%llu", format_whisp_screen_revision(ft->wp)));
+}
+
 static void *
 format_cb_whisp_pane_status_json(struct format_tree *ft)
 {
@@ -2487,6 +2503,8 @@ format_cb_whisp_pane_status_json(struct format_tree *ft)
 	    (long long)wp->pane_activity.tv_sec);
 	evbuffer_add_printf(buffer, ",\"pane_output_bytes\":%llu",
 	    (unsigned long long)wp->pane_output_bytes);
+	evbuffer_add_printf(buffer, ",\"screen_revision\":%llu",
+	    format_whisp_screen_revision(wp));
 	evbuffer_add_printf(buffer, ",\"pane_input_seq\":%llu",
 	    (unsigned long long)wp->pane_input_seq);
 	evbuffer_add_printf(buffer, ",\"pane_input_time\":%lld",
@@ -4022,6 +4040,9 @@ static const struct format_table_entry format_table[] = {
 	},
 	{ "whisp_pane_output_bytes", FORMAT_TABLE_STRING,
 	  format_cb_pane_output_bytes
+	},
+	{ "whisp_pane_screen_revision", FORMAT_TABLE_STRING,
+	  format_cb_whisp_pane_screen_revision
 	},
 	{ "whisp_pane_status_json", FORMAT_TABLE_STRING,
 	  format_cb_whisp_pane_status_json
