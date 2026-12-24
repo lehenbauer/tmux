@@ -37,6 +37,18 @@ with tempfile.TemporaryDirectory(dir="/tmp") as root:
             time.sleep(.01)
         raise AssertionError("PTY did not drain")
 
+    def write_exact(data):
+        # No title marker here. It would make this a mixed write.
+        count = lambda: int(tm("display", "-pt", a, "#{pane_output_bytes}"))
+        end = count() + len(data)
+        with open(root+"/"+a, "wb") as f:
+            f.write(data)
+        for _ in range(200):
+            if count() >= end:
+                return
+            time.sleep(.01)
+        raise AssertionError("mode write did not drain")
+
     def reader(pane):
         os.mkfifo(root+"/"+pane)
         return "while :; do cat "+root+"/"+pane+"; done"
@@ -46,6 +58,29 @@ with tempfile.TemporaryDirectory(dir="/tmp") as root:
     try:
         assert int(tm("display", "-p", "#{whisp_tmux_protocol_version}")) >= 10
         tm("neww", "-d", reader(b))
+        modes = b"\033[?2004h\033[>4;2m"
+        write(a, b"hello\033[?2004l")
+        assert tm("display", "-pt", a, "#{bracket_paste_flag}").strip() == b"0"
+        old, before = revision(a), frame()
+        for _ in range(3):
+            write_exact(modes)
+            assert revision(a) == old and frame() == before
+        assert tm("display", "-pt", a, "#{bracket_paste_flag}").strip() == b"1"
+        # No exemption for siblings containing text, incomplete control
+        # sequences, or a partial UTF-8 character at the previous boundary.
+        for prefix, data in ((b"", modes + b"x"), (b"", b"y" + modes),
+                             (b"\033[", modes), (b"\xc3", modes)):
+            if prefix:
+                write_exact(prefix)
+            old = revision(a)
+            write_exact(data)
+            assert revision(a) > old
+        write_exact(b"z")  # Flush any partial UTF-8 before testing copy mode.
+        tm("copy-mode", "-t", a)
+        old = revision(a)
+        write_exact(modes)
+        assert revision(a) == old
+        tm("send-keys", "-t", a, "-X", "cancel")
         other = revision(b)
         for data in (b"x"*100, b"\r\033[31mRED", b"\nrow"*40, b"\033[?1049hfull",
                      b"\033[?1049l", b"\033c", b"\033[2Jidle\033[H"):

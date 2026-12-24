@@ -1036,6 +1036,9 @@ input_parse_buffer(struct window_pane *wp, const u_char *buf, size_t len)
 {
 	struct input_ctx	*ictx = wp->ictx;
 	struct screen_write_ctx	*sctx = &ictx->ctx;
+	static const char	 key_modes[] = "\033[?2004h\033[>4;2m";
+	uint64_t		 revision = wp->base.whisp_revision;
+	int			 modes_only;
 
 	if (len == 0)
 		return;
@@ -1047,11 +1050,26 @@ input_parse_buffer(struct window_pane *wp, const u_char *buf, size_t len)
 	if (!TAILQ_EMPTY(&wp->modes))
 		wp->flags |= PANE_UNSEENCHANGES;
 
+	/*
+	 * Some programs reassert bracketed paste and extended key reporting
+	 * every two seconds. Only this complete pair at a clean boundary is
+	 * known to leave captured cells unchanged. In particular, interrupting
+	 * a UTF-8 character can print a replacement character.
+	 */
+	modes_only = (len == sizeof key_modes - 1 &&
+	    ictx->state == &input_state_ground && !ictx->utf8started &&
+	    memcmp(buf, key_modes, sizeof key_modes - 1) == 0);
+
 	/* NULL wp if there is a mode set as don't want to update the tty. */
 	if (TAILQ_EMPTY(&wp->modes))
 		screen_write_start_pane(sctx, wp, &wp->base);
 	else
 		screen_write_start(sctx, &wp->base);
+
+	/* Undo only screen_write_init's conservative charge. Still parse
+	 * both modes normally and count and deliver every byte. */
+	if (modes_only && wp->base.whisp_revision == revision + 1)
+		wp->base.whisp_revision = revision;
 
 	log_debug("%s: %%%u %s, %zu bytes: %.*s", __func__, wp->id,
 	    ictx->state->name, len, (int)len, buf);
