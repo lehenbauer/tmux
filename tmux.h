@@ -36,7 +36,7 @@
 #include "tmux-protocol.h"
 #include "xmalloc.h"
 
-#define WHISP_TMUX_PROTOCOL_VERSION 10
+#define WHISP_TMUX_PROTOCOL_VERSION 11
 
 extern char   **environ;
 

@@ -123,6 +123,7 @@ extern const struct cmd_entry cmd_whisp_capture_pane_entry;
 extern const struct cmd_entry cmd_whisp_kill_pane_entry;
 extern const struct cmd_entry cmd_whisp_reset_pane_entry;
 extern const struct cmd_entry cmd_whisp_split_window_entry;
+extern const struct cmd_entry cmd_whisp_unset_environment_entry;
 
 const struct cmd_entry *cmd_table[] = {
 	&cmd_attach_session_entry,
@@ -221,6 +222,7 @@ const struct cmd_entry *cmd_table[] = {
 	&cmd_whisp_kill_pane_entry,
 	&cmd_whisp_reset_pane_entry,
 	&cmd_whisp_split_window_entry,
+	&cmd_whisp_unset_environment_entry,
 	NULL
 };
 

@@ -117,3 +117,38 @@ out:
 	free(expanded);
 	return (retval);
 }
+
+/* Scrub the server and all its sessions without spawning a client per session. */
+static enum cmd_retval
+cmd_whisp_unset_environment_exec(struct cmd *self, struct cmdq_item *item)
+{
+	struct args	*args = cmd_get_args(self);
+	struct session	*s;
+	const char	*name;
+	u_int		 i, count = 0;
+
+	/* Validate the entire request before changing any environment. */
+	for (i = 0; i < args_count(args); i++) {
+		name = args_string(args, i);
+		if (*name == '\0' || strchr(name, '=') != NULL) {
+			cmdq_error(item, "invalid variable name");
+			return (CMD_RETURN_ERROR);
+		}
+	}
+	for (i = 0; i < args_count(args); i++)
+		environ_unset(global_environ, args_string(args, i));
+	RB_FOREACH(s, sessions, &sessions) {
+		for (i = 0; i < args_count(args); i++)
+			environ_unset(s->environ, args_string(args, i));
+		count++;
+	}
+	cmdq_print(item, "%u", count);
+	return (CMD_RETURN_NORMAL);
+}
+
+const struct cmd_entry cmd_whisp_unset_environment_entry = {
+	.name = "whisp-unset-environment",
+	.args = { "", 1, -1, NULL },
+	.usage = "variable ...",
+	.exec = cmd_whisp_unset_environment_exec
+};

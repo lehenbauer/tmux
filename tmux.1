@@ -7320,6 +7320,13 @@ indicates the variable is to be removed from the environment before starting a
 new process.
 .Fl h
 marks the variable as hidden.
+.Tg whisp-unset-environment
+.It Ic whisp\-unset\-environment Ar variable ...
+Whisp protocol 11.
+Validate all names, then unset each variable in the global environment and
+in every existing session in a single command.
+Missing variables are ignored.
+Print the number of sessions visited.
 .Tg showenv
 .It Xo Ic show\-environment
 .Op Fl hgs
